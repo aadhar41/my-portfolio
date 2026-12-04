@@ -8,6 +8,7 @@ Simple, fast, readable. Content first. One accent colour.
 - Typography: system font stack; h1 uses clamp() for fluid size.
 - Spacing: 4rem section padding, 1rem grid gaps, 1000px max width.
 - Sections alternate subtle surfaces; cards use accent hover, featured badges and timeline markers.
+- Responsive inline SVG waves separate the hero/about and projects/footer transitions; low-opacity dots and a radial glow add depth behind skills and experience.
 
 ## Layout
 Sticky header with anchor links. One scrolling page. Cards for skills, jobs and projects.

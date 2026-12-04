@@ -49,6 +49,15 @@ section:nth-of-type(even) {
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
+.wave-divider {
+  width: 100%;
+  height: 75px;
+  overflow: hidden;
+  line-height: 0;
+  margin-top: -1px;
+}
+.wave-divider svg { display: block; width: 100%; height: 100%; }
+.hero-wave-divider, .footer-wave-divider { background: var(--bg); }
 
 /* Typography */
 h1 {
@@ -267,6 +276,33 @@ h4 { font-size: 1.05rem; margin: 0 0 0.35rem; }
   background: var(--accent);
   border: 3px solid var(--bg);
 }
+.skills-decoration, .experience-decoration {
+  position: relative;
+  isolation: isolate;
+}
+.skills-pattern-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.skills-grid, .experience-timeline {
+  position: relative;
+  z-index: 1;
+}
+.experience-glow-bg {
+  position: absolute;
+  top: -7rem;
+  right: -5rem;
+  z-index: 0;
+  width: clamp(20rem, 48vw, 36rem);
+  height: clamp(18rem, 36vw, 26rem);
+  opacity: 0.48;
+  filter: blur(14px);
+  pointer-events: none;
+}
 
 /* High-Contrast Footer CTA (Manus inspired) */
 section.dark-cta-band {
@@ -297,3 +333,18 @@ section.dark-cta-band {
 input, textarea { padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: var(--surface); color: var(--text); }
 input[type=checkbox] { justify-self: start; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+@media (max-width: 767px) {
+  .wave-divider { height: 45px; }
+  .experience-glow-bg {
+    top: -3rem;
+    right: -4rem;
+    width: 20rem;
+    height: 18rem;
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .experience-glow-bg { opacity: 0.16; }
+}
