@@ -6,18 +6,37 @@ const groups = [
 function ProjectCard({ p }) {
   const meta = [p.company, p.period].filter(Boolean).join(' · ');
   return (
-    <article className='card'>
+    <article className={`card${p.featured ? ' featured' : ''}`}>
       {p.imageUrl && <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading='lazy' />}
-      <h4>{p.title}</h4>
-      {meta && <p className='muted'>{meta}</p>}
+      <div className='card-header'>
+        <h4>{p.title}</h4>
+        {p.featured && <span className='badge-featured'>Featured</span>}
+      </div>
+      {meta && <p className='muted' style={{ margin: '0.15rem 0 0.5rem' }}>{meta}</p>}
       <p>{p.summary}</p>
       <ul className='tags' aria-label='Technologies'>
         {p.technologies?.map((t) => <li key={t}>{t}</li>)}
       </ul>
-      <div className='actions'>
-        {p.liveUrl && <a href={p.liveUrl} target='_blank' rel='noreferrer'>Live demo of {p.title}</a>}
-        {p.sourceUrl && <a href={p.sourceUrl} target='_blank' rel='noreferrer'>Source code for {p.title}</a>}
-      </div>
+      {(p.liveUrl || p.sourceUrl) && (
+        <div className='actions'>
+          {p.liveUrl && (
+            <a className='card-link' href={p.liveUrl} target='_blank' rel='noreferrer'>
+              Live demo
+              <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+                <path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3' />
+              </svg>
+            </a>
+          )}
+          {p.sourceUrl && (
+            <a className='card-link' href={p.sourceUrl} target='_blank' rel='noreferrer'>
+              Source code
+              <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+                <path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3' />
+              </svg>
+            </a>
+          )}
+        </div>
+      )}
     </article>
   );
 }
@@ -30,8 +49,8 @@ export default function Projects({ items }) {
         if (!list.length) return null;
         return (
           <div key={key}>
-            <h3>{label}</h3>
-            <div className='grid'>
+            <h3 style={{ marginBottom: '1rem' }}>{label}</h3>
+            <div className='projects-grid'>
               {list.map((p) => <ProjectCard key={p.slug} p={p} />)}
             </div>
           </div>

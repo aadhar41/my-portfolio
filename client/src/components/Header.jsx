@@ -11,14 +11,16 @@ const links = [
 export default function Header() {
   return (
     <header className='site-header'>
-      <a className='brand' href='#top'>{profile.name}</a>
-      <nav aria-label='Primary'>
-        <ul>
-          {links.map(([id, label]) => (
-            <li key={id}><a href={`#${id}`}>{label}</a></li>
-          ))}
-        </ul>
-      </nav>
+      <div className='header-inner'>
+        <a className='brand' href='#top'>{profile.name}</a>
+        <nav aria-label='Primary'>
+          <ul>
+            {links.map(([id, label]) => (
+              <li key={id}><a href={`#${id}`}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 }

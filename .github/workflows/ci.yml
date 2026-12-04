@@ -5,12 +5,36 @@ on:
   pull_request:
 
 jobs:
+  check-lockfiles:
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.lockfiles.outputs.server }}
+      client: ${{ steps.lockfiles.outputs.client }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check package lockfiles
+        id: lockfiles
+        run: |
+          if [ -f server/package-lock.json ]; then
+            echo "server=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "server=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f client/package-lock.json ]; then
+            echo "client=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "client=false" >> "$GITHUB_OUTPUT"
+          fi
+
   server:
+    needs: check-lockfiles
+    if: ${{ needs.check-lockfiles.outputs.server == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: server
-    if: hashFiles('server/package-lock.json') != ''
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,11 +53,12 @@ jobs:
         run: npm test
 
   client:
+    needs: check-lockfiles
+    if: ${{ needs.check-lockfiles.outputs.client == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: client
-    if: hashFiles('client/package-lock.json') != ''
     steps:
       - name: Checkout
         uses: actions/checkout@v4
