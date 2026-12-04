@@ -1,7 +1,5 @@
 import Header from './components/Header.jsx';
-import Footer from './components/Footer.jsx';
 import HomePage from './pages/HomePage.jsx';
-import { profile } from './data/sampleData.js';
 
 export default function App() {
   return (
@@ -11,7 +9,6 @@ export default function App() {
       <main id='main'>
         <HomePage />
       </main>
-      <Footer name={profile.name} />
     </>
   );
 }
