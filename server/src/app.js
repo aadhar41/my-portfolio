@@ -2,6 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
+import projectRoutes from './routes/projects.js';
+import experienceRoutes from './routes/experience.js';
+import profileRoutes from './routes/profile.js';
+import skillRoutes from './routes/skills.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -23,7 +27,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Routes are added on Day 5
+app.use('/api/projects', projectRoutes);
+app.use('/api/experience', experienceRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/skills', skillRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
