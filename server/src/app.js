@@ -8,6 +8,7 @@ import profileRoutes from './routes/profile.js';
 import skillRoutes from './routes/skills.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
+import exportRoutes from './routes/export.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/skills', skillRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/export', exportRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
