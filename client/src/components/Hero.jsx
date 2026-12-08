@@ -1,3 +1,5 @@
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export default function Hero({ profile }) {
   const terminalStack = profile.terminalStack?.length
     ? profile.terminalStack
@@ -36,14 +38,15 @@ export default function Hero({ profile }) {
             <p className='muted' style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{profile.role}</p>
             <p className='lead'>{profile.tagline}</p>
             <div className='actions'>
-              {profile.resumeUrl && (
-                <a className='btn' href={profile.resumeUrl} download>
-                  <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
-                    <path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3' />
-                  </svg>
-                  Download résumé
-                </a>
-              )}
+              <a className='btn' href={`${API_BASE}/api/export/pdf`}>
+                <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+                  <path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3' />
+                </svg>
+                Download PDF résumé
+              </a>
+              <a className='btn secondary' href={`${API_BASE}/api/export/markdown`}>
+                Export .md
+              </a>
               {profile.github && (
                 <a className='btn secondary' href={profile.github} target='_blank' rel='noreferrer'>
                   <svg width='16' height='16' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>
