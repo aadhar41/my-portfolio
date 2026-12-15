@@ -3,28 +3,69 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import 'dotenv/config';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 
 import app from '../src/app.js';
 import { connectDB } from '../src/config/db.js';
+import Profile from '../src/models/Profile.js';
+import SkillGroup from '../src/models/SkillGroup.js';
+import Experience from '../src/models/Experience.js';
+import Project from '../src/models/Project.js';
 
 const TEST_USER = 'test_admin_ci';
 const TEST_PASS = 'CiTestPass@2026!';
+let mongod;
 let token = '';
 
 before(async () => {
-  if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI must be set to run integration tests');
-  }
-  process.env.JWT_SECRET = process.env.JWT_SECRET || 'ci_test_secret_key_for_hs256_signing_12345';
+  mongod = await MongoMemoryServer.create();
+  process.env.JWT_SECRET = 'ci_test_secret_key_for_hs256_signing_12345';
   process.env.ADMIN_USERNAME = TEST_USER;
   process.env.ADMIN_PASSWORD_HASH = await bcrypt.hash(TEST_PASS, 4);
 
-  await connectDB(process.env.MONGODB_URI);
+  await connectDB(mongod.getUri());
+
+  await Profile.create({
+    singletonKey: 'main',
+    name: 'Aadhar Gaur',
+    role: 'Senior Backend & Full-Stack Developer',
+    tagline: 'Building reliable APIs and web platforms.',
+    location: 'Jaipur, India',
+    email: 'aadhar41@gmail.com',
+    about: ['10+ years of backend and full-stack experience.'],
+    metrics: [{ value: '10+ yrs', label: 'Experience' }],
+  });
+
+  await SkillGroup.create({
+    category: 'Backend',
+    items: ['PHP 8', 'Laravel', 'Node.js'],
+    order: 1,
+  });
+
+  await Experience.create({
+    role: 'Senior Software Developer',
+    company: 'S A Tech Software India Limited',
+    startDate: new Date('2026-04-16'),
+    endDate: new Date('2026-07-17'),
+    summary: 'Backend engineering deliverables.',
+    achievements: ['Delivered client modules on schedule.'],
+    order: 1,
+  });
+
+  await Project.create({
+    title: 'Sample Seed Project',
+    slug: 'sample-seed-project',
+    category: 'professional',
+    summary: 'Seeded project for test verification.',
+    technologies: ['Laravel', 'React'],
+    featured: true,
+    order: 1,
+  });
 });
 
 after(async () => {
   await mongoose.disconnect();
+  if (mongod) await mongod.stop();
 });
 
 describe('Public API Endpoints', () => {
@@ -36,16 +77,17 @@ describe('Public API Endpoints', () => {
 
   it('GET /api/profile returns singleton profile', async () => {
     const res = await request(app).get('/api/profile').expect(200);
-    assert.ok(res.body.name);
-    assert.ok(res.body.email);
+    assert.equal(res.body.name, 'Aadhar Gaur');
+    assert.equal(res.body.email, 'aadhar41@gmail.com');
   });
 
   it('GET /api/skills returns grouped map and ?format=list returns array', async () => {
     const mapRes = await request(app).get('/api/skills').expect(200);
-    assert.equal(typeof mapRes.body, 'object');
+    assert.deepEqual(mapRes.body.Backend, ['PHP 8', 'Laravel', 'Node.js']);
 
     const listRes = await request(app).get('/api/skills?format=list').expect(200);
     assert.ok(Array.isArray(listRes.body));
+    assert.equal(listRes.body.length, 1);
   });
 
   it('GET /api/projects and GET /api/experience return arrays', async () => {
@@ -53,14 +95,17 @@ describe('Public API Endpoints', () => {
       request(app).get('/api/projects').expect(200),
       request(app).get('/api/experience').expect(200),
     ]);
-    assert.ok(Array.isArray(projRes.body));
-    assert.ok(Array.isArray(expRes.body));
+    assert.equal(projRes.body.length, 1);
+    assert.equal(expRes.body.length, 1);
   });
 
-  it('GET /api/export/markdown returns downloadable .md file', async () => {
-    const res = await request(app).get('/api/export/markdown').expect(200);
-    assert.match(res.headers['content-type'], /text\/markdown/);
-    assert.match(res.text, /^# /);
+  it('GET /api/export/markdown and /api/export/pdf return downloadable files', async () => {
+    const mdRes = await request(app).get('/api/export/markdown').expect(200);
+    assert.match(mdRes.headers['content-type'], /text\/markdown/);
+    assert.match(mdRes.text, /^# Aadhar Gaur/);
+
+    const pdfRes = await request(app).get('/api/export/pdf').expect(200);
+    assert.match(pdfRes.headers['content-type'], /application\/pdf/);
   });
 });
 
