@@ -71,7 +71,7 @@ router.put(
     const updated = await Profile.findOneAndUpdate(
       { singletonKey: 'main' },
       { $set: data },
-      { new: true, upsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, runValidators: true }
     ).lean();
     res.json(updated);
   })
@@ -92,7 +92,7 @@ router.put(
     const updated = await SkillGroup.findByIdAndUpdate(
       req.params.id,
       { $set: pick(req.body, SKILL_FIELDS) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!updated) return res.status(404).json({ message: 'Skill group not found' });
     res.json(updated);
@@ -127,7 +127,7 @@ router.put(
     const updated = await Experience.findByIdAndUpdate(
       req.params.id,
       { $set: data },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!updated) return res.status(404).json({ message: 'Experience not found' });
     res.json(updated);
@@ -169,7 +169,7 @@ router.put(
     });
     const update = Object.keys(unset).length ? { $set: data, $unset: unset } : { $set: data };
     const updated = await Project.findByIdAndUpdate(req.params.id, update, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     }).lean();
     if (!updated) return res.status(404).json({ message: 'Project not found' });
